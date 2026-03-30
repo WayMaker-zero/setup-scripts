@@ -16,17 +16,38 @@
 
 ## 检查与自动修复工作流 (Skill 注入)
 
-本脚本不仅是“发现问题”，还能“**自动解决部分问题**”。在检查 OpenCode 的 NotebookLM Skill 时，流程如下：
+为了直观地展示脚本在后台是如何智能检查并安全修复 Skill 配置的，请参考以下核心工作流图：
 
-1. **探测目标环境**：脚本检查在 OpenCode 的环境目录中 (`~/.config/opencode/skills/notebooklm/SKILL.md`) 是否存在所需的 Skill 文件。如果存在，则直接通过检查。
-2. **如果没有，尝试修复**：
-    - **Step 1:** 创建 OpenCode 的目标子目录。
-    - **Step 2:** 探测是否有遗留在 Claude Code 环境 (`~/.claude/skills/notebooklm/SKILL.md`) 中的老配置文件。
-    - **Step 3 (触发下载):** 如果连 Claude Code 目录下也没有，脚本会主动调用 `notebooklm skill install` 命令。由于该命令默认将 Skill 安装下载到 Claude Code 目录，所以这个步骤是为了让它触发下载。
-    - **Step 4 (同步配置):** 确认下载完毕后，从 Claude Code 目录将 `SKILL.md` **拷贝**一份到 OpenCode 目录中，完成 Skill 的植入。
-3. **安全回退保证**：
-    - 如果整个获取或下载过程失败，脚本**绝不会**删除你的 `~/.claude` 文件夹以防产生不可预知的问题。
-    - 脚本只会清理掉自己刚才创建的 OpenCode 空子目录，并提示修复失败。
+```mermaid
+graph TD
+    A[检查 NotebookLM 环境] --> B{是否已安装?}
+    B -- 否 --> End1[跳过 Skill 检查]
+    B -- 是 --> C{OpenCode 目录是否存在\nNotebookLM SKILL.md ?}
+    
+    C -- 是 --> D[✅ 检查通过: 已安装]
+    
+    C -- 否 --> E[⚙️ 触发自动修复流程]
+    E --> F[1. 创建 OpenCode 的目标空目录]
+    
+    F --> G{Claude Code 目录是否存在\n遗留的 SKILL.md ?}
+    
+    G -- 否 --> H[2. 执行 notebooklm skill install \n 工具会自动下载到 Claude 目录]
+    H --> I
+    
+    G -- 是 --> I[3. 从 Claude 目录拷贝 SKILL.md \n 到 OpenCode 目录]
+    
+    I --> J{拷贝是否成功?}
+    
+    J -- 是 --> D
+    J -- 否 --> K[4. 触发安全回退:\n删除第一步创建的 OpenCode 空目录\n⚠️ 绝不删除 Claude 目录]
+    K --> L[❌ 检查失败: 无法获取 Skill]
+```
+
+### 工作流细节说明：
+* **探测优先**：优先检查 OpenCode 环境（`~/.config/opencode/skills/notebooklm/SKILL.md`）。
+* **兼容旧环境**：如果 OpenCode 缺失，会去寻找 Claude Code 的环境（`~/.claude/skills/notebooklm/SKILL.md`）。
+* **按需下载**：如果两边都没有，才会主动调用 `notebooklm skill install` 触发官方的下载机制。
+* **安全底线**：脚本在任何失败的情况下，**绝不会尝试删除或修改**用户的 `~/.claude` 文件夹，仅清理自己刚刚创建的临时空目录，最大程度保障用户系统的安全与稳定。
 
 ---
 
