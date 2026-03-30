@@ -51,6 +51,26 @@ graph TD
 
 ---
 
+## 一键执行方式 (推荐)
+
+无需克隆整个仓库，直接在终端中复制并运行以下命令即可完成环境检查。
+
+### 🍎 macOS / 🐧 Linux
+打开终端 (Terminal)，执行：
+```bash
+curl -fsSL https://raw.githubusercontent.com/WayMaker-zero/setup-scripts/main/check_env/check_env.sh | bash
+```
+
+### 🪟 Windows
+打开 PowerShell，执行：
+```powershell
+irm https://raw.githubusercontent.com/WayMaker-zero/setup-scripts/main/check_env/check_env.ps1 | iex
+```
+
+> **安全提示**：在执行网上的未知一键脚本前，建议先在浏览器中打开上方链接查看其源码，确保来源可信。
+
+---
+
 ## 目录结构
 - `check_env.sh`：适用于 Linux 和 macOS 系统 (Bash 脚本)
 - `check_env.ps1`：适用于 Windows 系统 (PowerShell 脚本)
@@ -58,7 +78,9 @@ graph TD
 
 ---
 
-## 运行方式 (本地执行)
+## 本地运行方式
+
+如果你已经克隆了本仓库：
 
 ### Linux / macOS
 进入当前目录后，执行以下命令：
@@ -76,21 +98,3 @@ chmod +x check_env.sh
 .\check_env.ps1
 ```
 *(注：如果提示权限被禁止，你可能需要先以管理员身份运行 `Set-ExecutionPolicy RemoteSigned`)*
-
----
-
-## 一键执行方式 (互联网下载并运行)
-
-如果你将这个脚本托管到了公网服务器或 GitHub 上（假设访问地址为 `https://example.com/check_env.sh` 或 `.ps1`），用户可以直接在终端通过一行命令完成下载和执行。
-
-**Linux / macOS 一键执行 (推荐)：**
-```bash
-curl -fsSL https://example.com/check_env.sh | bash
-```
-
-**Windows PowerShell 一键执行 (推荐)：**
-```powershell
-irm https://example.com/check_env.ps1 | iex
-```
-
-> **安全提示**：在执行网上的未知一键脚本前，请务必先下载查看其源码，确保来源可信。
